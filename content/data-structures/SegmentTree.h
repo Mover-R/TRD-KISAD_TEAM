@@ -10,22 +10,39 @@
  */
 #pragma once
 
-struct Tree {
-	typedef int T;
-	static constexpr T unit = INT_MIN;
-	T f(T a, T b) { return max(a, b); } // (any associative fn)
-	vector<T> s; int n;
-	Tree(int n = 0, T def = unit) : s(2*n, def), n(n) {}
-	void update(int pos, T val) {
-		for (s[pos += n] = val; pos /= 2;)
-			s[pos] = f(s[pos * 2], s[pos * 2 + 1]);
+const int N = (int)1e5;
+int d[N];
+int merge(int a, int b) {
+	return max(a, b);
+}
+void build(int v, int l, int r, vector<int>& a) {
+	if (l == r) {
+		d[v] = a[l];
+		return;
 	}
-	T query(int b, int e) { // query [b, e)
-		T ra = unit, rb = unit;
-		for (b += n, e += n; b < e; b /= 2, e /= 2) {
-			if (b % 2) ra = f(ra, s[b++]);
-			if (e % 2) rb = f(s[--e], rb);
-		}
-		return f(ra, rb);
+	int m = (r + l) / 2;
+	build(v * 2, l, m, a); build(v * 2 + 1, m + 1, r, a);
+	d[v] = merge(d[v * 2], d[v * 2 + 1]);
+}
+void change(int v, int l, int r, int ql, int qr, int val) {
+	if (l > qr || r < ql) {
+		return;
 	}
-};
+	if (l >= ql && r <= qr) {
+		d[v] += val;
+		return;
+	}
+	int m = (r + l) / 2;
+	change(v * 2, l, m, ql, qr, val); change(v * 2 + 1, m + 1, r, ql, qr, val);
+	d[v] = merge(d[v * 2], d[v * 2 + 1]);
+}
+int get(int v, int l, int r, int ql, int qr) {
+	if (l > qr || r < ql) {
+		return -1e9;
+	}
+	if (l >= ql && r <= qr) {
+		return d[v];
+	}
+	int m = (r + l) / 2;
+	return max(get(v * 2, l, m, ql, qr), get(v * 2 + 1, m + 1, r, ql, qr));
+}

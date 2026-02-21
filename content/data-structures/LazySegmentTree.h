@@ -13,54 +13,53 @@
 #pragma once
 
 #include "../various/BumpAllocator.h"
+const int N = (int)1e5;
+int d[N];
+int Push[N];
+void push(int v) {
+	if (Push[v] == 0)return;
+	d[v * 2] += Push[v];
+	d[v * 2 + 1] += Push[v];
 
-const int inf = 1e9;
-struct Node {
-	Node *l = 0, *r = 0;
-	int lo, hi, mset = inf, madd = 0, val = -inf;
-	Node(int lo,int hi):lo(lo),hi(hi){} // Large interval of -inf
-	Node(vi& v, int lo, int hi) : lo(lo), hi(hi) {
-		if (lo + 1 < hi) {
-			int mid = lo + (hi - lo)/2;
-			l = new Node(v, lo, mid); r = new Node(v, mid, hi);
-			val = max(l->val, r->val);
-		}
-		else val = v[lo];
+	Push[v * 2] += Push[v];
+	Push[v * 2 + 1] += Push[v];
+
+	Push[v] = 0;
+}
+int merge(int a, int b) {
+	return max(a, b);
+}
+void build(int v, int l, int r, vector<int>& a) {
+	if (l == r) {
+		d[v] = a[l];
+		return;
 	}
-	int query(int L, int R) {
-		if (R <= lo || hi <= L) return -inf;
-		if (L <= lo && hi <= R) return val;
-		push();
-		return max(l->query(L, R), r->query(L, R));
+	int m = (r + l) / 2;
+	build(v * 2, l, m, a); build(v * 2 + 1, m + 1, r, a);
+	d[v] = merge(d[v * 2], d[v * 2 + 1]);
+}
+void change(int v, int l, int r, int ql, int qr, int val) {
+	if (l > qr || r < ql) {
+		return;
 	}
-	void set(int L, int R, int x) {
-		if (R <= lo || hi <= L) return;
-		if (L <= lo && hi <= R) mset = val = x, madd = 0;
-		else {
-			push(), l->set(L, R, x), r->set(L, R, x);
-			val = max(l->val, r->val);
-		}
+	if (l >= ql && r <= qr) {
+		Push[v] += val;
+		d[v] += val;
+		return;
 	}
-	void add(int L, int R, int x) {
-		if (R <= lo || hi <= L) return;
-		if (L <= lo && hi <= R) {
-			if (mset != inf) mset += x;
-			else madd += x;
-			val += x;
-		}
-		else {
-			push(), l->add(L, R, x), r->add(L, R, x);
-			val = max(l->val, r->val);
-		}
+	int m = (r + l) / 2;
+	push(v);
+	change(v * 2, l, m, ql, qr, val); change(v * 2 + 1, m + 1, r, ql, qr, val);
+	d[v] = merge(d[v * 2], d[v * 2 + 1]);
+}
+int get(int v, int l, int r, int ql, int qr) {
+	if (l > qr || r < ql) {
+		return -1e9;
 	}
-	void push() {
-		if (!l) {
-			int mid = lo + (hi - lo)/2;
-			l = new Node(lo, mid); r = new Node(mid, hi);
-		}
-		if (mset != inf)
-			l->set(lo,hi,mset), r->set(lo,hi,mset), mset = inf;
-		else if (madd)
-			l->add(lo,hi,madd), r->add(lo,hi,madd), madd = 0;
+	if (l >= ql && r <= qr) {
+		return d[v];
 	}
-};
+	int m = (r + l) / 2;
+	push(v);
+	return max(get(v * 2, l, m, ql, qr), get(v * 2 + 1, m + 1, r, ql, qr));
+}

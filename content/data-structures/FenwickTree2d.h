@@ -12,25 +12,31 @@
 
 #include "FenwickTree.h"
 
-struct FT2 {
-	vector<vi> ys; vector<FT> ft;
-	FT2(int limx) : ys(limx) {}
-	void fakeUpdate(int x, int y) {
-		for (; x < sz(ys); x |= x + 1) ys[x].push_back(y);
-	}
-	void init() {
-		for (vi& v : ys) sort(all(v)), ft.emplace_back(sz(v));
-	}
-	int ind(int x, int y) {
-		return (int)(lower_bound(all(ys[x]), y) - ys[x].begin()); }
-	void update(int x, int y, ll dif) {
-		for (; x < sz(ys); x |= x + 1)
-			ft[x].update(ind(x, y), dif);
-	}
-	ll query(int x, int y) {
-		ll sum = 0;
-		for (; x; x &= x - 1)
-			sum += ft[x-1].query(ind(x-1, y));
-		return sum;
-	}
-};
+int t[MAXN][MAXN][MAXN];
+int get(int x, int y, int z) {
+    int sum = 0;
+    for (int i = x; i > 0; i -= i & (-i)) {
+        for (int j = y; j > 0; j -= j & (-j)) {
+            for (int k = z; k > 0; k -= k & (-k)) {
+                sum += t[i][j][k];
+            }
+        }
+    }   
+    return sum;
+}
+void add(int x, int y, int z, int val) {
+    for (int i = x; i < MAXN; i += i & (-i)) {
+        for (int j = y; j < MAXN; j += j & (-j)) {
+            for (int k = z; k < MAXN; k += k & (-k)) {
+                t[i][j][k] += val;
+            }
+        }    
+    }
+}
+int getLR(int x1, int y1, int z1,
+          int x2, int y2, int z2) {
+    return get(x2, y2, z2) 
+    - get(x1-1, y2, z2) - get(x2, y1-1, z2) - get(x2, y2, z1-1)
+    + get(x1-1, y1-1, z2) + get(x1-1, y2, z1-1) + get(x2, y1-1, z1-1)
+    - get(x1-1, y1-1, z1-1);
+}

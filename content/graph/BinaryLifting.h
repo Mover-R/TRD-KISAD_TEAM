@@ -11,28 +11,39 @@
  */
 #pragma once
 
-vector<vi> treeJump(vi& P){
-	int on = 1, d = 1;
-	while(on < sz(P)) on *= 2, d++;
-	vector<vi> jmp(d, P);
-	rep(i,1,d) rep(j,0,sz(P))
-		jmp[i][j] = jmp[i-1][jmp[i-1][j]];
-	return jmp;
-}
 
-int jmp(vector<vi>& tbl, int nod, int steps){
-	rep(i,0,sz(tbl))
-		if(steps&(1<<i)) nod = tbl[i][nod];
-	return nod;
-}
+const int MAXN = 1e6;
+int tin[MAXN], tout[MAXN];
 
-int lca(vector<vi>& tbl, vi& depth, int a, int b) {
-	if (depth[a] < depth[b]) swap(a, b);
-	a = jmp(tbl, a, depth[a] - depth[b]);
-	if (a == b) return a;
-	for (int i = sz(tbl); i--;) {
-		int c = tbl[i][a], d = tbl[i][b];
-		if (c != d) a = c, b = d;
-	}
-	return tbl[0][a];
+void dfs(int v, vector<vector<int>>& g, vector<bool>& used, int &t) {
+    used[v] = 1;
+    tin[v] = t++;
+    for (auto to : g[v]) {
+        if (!used[to]) dfs(to, g, used, t);
+    }
+    tout[v] = t++;
+}
+void binup(vector<int>& p, vector<vector<int>>& up, int n) {
+    for (int v = 0; v < n; v++) {
+        up[v][0] = p[v];
+    }
+    for (int k = 1; k < 64; k++) {
+        for (int v = 0; v < n; v++) {
+            up[v][k] = up[up[v][k - 1]][k - 1];
+        }
+    }
+}
+bool parent(int v, int u) {
+    if (tin[v] <= tin[u] && tout[v] >= tout[u]) return 1;
+    return 0;
+}
+int LCA(int v, int u, vector<vector<int>>& up) {
+    if (parent(v, u)) return v;
+    if (parent(u, v)) return u;
+    for (int k = 63; k >= 0; k--) {
+        if (!parent(up[v][k], u)) {
+            v = up[v][k];
+        }
+    }
+    return up[v][0];
 }

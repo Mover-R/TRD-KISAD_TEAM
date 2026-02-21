@@ -10,19 +10,15 @@
  */
 #pragma once
 
-vi pi(const string& s) {
-	vi p(sz(s));
-	rep(i,1,sz(s)) {
-		int g = p[i-1];
-		while (g && s[i] != s[g]) g = p[g-1];
-		p[i] = g + (s[i] == s[g]);
+vector<int> Pref_func(string &s) {
+	int n = (int)s.size();
+	vector<int> p(n, 0);
+	for (int i = 1; i < n; i++) {
+		int cur = p[i - 1];
+		while (s[i] != s[cur] && cur > 0)
+			cur = p[cur - 1];
+		if (s[i] == s[cur])
+			p[i] = cur + 1;
 	}
 	return p;
-}
-
-vi match(const string& s, const string& pat) {
-	vi p = pi(pat + '\0' + s), res;
-	rep(i,sz(p)-sz(s),sz(p))
-		if (p[i] == sz(pat)) res.push_back(i - 2 * sz(pat));
-	return res;
 }
