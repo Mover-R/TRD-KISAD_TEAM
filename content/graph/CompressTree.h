@@ -2,12 +2,11 @@
  * Author: Simon Lindholm
  * Date: 2016-01-14
  * License: CC0
- * Description: Given a rooted tree and a subset S of nodes, compute the minimal
- * subtree that contains all the nodes by adding all (at most $|S|-1$)
- * pairwise LCA's and compressing edges.
- * Returns a list of (par, orig\_index) representing a tree rooted at 0.
- * The root points to itself.
- * Time: $O(|S| \log |S|)$
+ * Description: Виртуальное дерево. Отсортировать выбранные вершины
+ * по времени входа, добавить LCA соседей, сжать пути. Результат:
+ * пары (индекс родителя в результате, исходная вершина).
+ * Первый элемент --- корень, его родитель он сам.
+ * Time: $O(|S| \log N)$ для различных вершин, при первом вызове ещё $O(N)$.
  * Status: Tested at CodeForces
  */
 #pragma once
@@ -16,6 +15,7 @@
 
 typedef vector<pair<int, int>> vpi;
 vpi compressTree(LCA& lca, const vi& subset) {
+	if (subset.empty()) return {};
 	static vi rev; rev.resize(sz(lca.time));
 	vi li = subset, &T = lca.time;
 	auto cmp = [&](int a, int b) { return T[a] < T[b]; };

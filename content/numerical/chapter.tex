@@ -1,4 +1,4 @@
-\chapter{Numerical}
+\chapter[Numerical]{Численные методы}
 
 \section{Polynomials and recurrences}
   \kactlimport{Polynomial.h}
@@ -26,6 +26,20 @@
 
 \section{Fourier transforms}
 	\kactlimport{FastFourierTransform.h}
+
+\textbf{Многочлены.} Коэффициенты идут от младших степеней:
+\texttt{conv(\{1,2\}, \{3,4\})} даёт $\{3,10,8\}$, так как
+$(1+2x)(3+4x)=3+10x+8x^2$.
+
+\textbf{Пары с суммой $s$.} Для неотрицательных чисел пусть $f[x]$ ---
+сколько раз встретилось $x$. Тогда $c=\texttt{conv}(f,f)$ даёт по индексу
+$s$ число упорядоченных пар, включая пары элемента с собой.
+Для $i<j$ вычитаем диагональ и делим на два:
+\[
+	\frac{\operatorname{round}(c[s])-[2\mid s]f[\lfloor s/2\rfloor]}{2}.
+\]
+Например, для $[1,1,2,3]$ и $s=4$ получаем $(5-1)/2=2$.
+
 	\kactlimport{FastFourierTransformMod.h}
 	\kactlimport{NumberTheoreticTransform.h}
 	\kactlimport{FastSubsetTransform.h}

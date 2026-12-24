@@ -2,11 +2,12 @@
  * Author: Johan Sannemo
  * Date: 2016-12-15
  * License: CC0
- * Description: pi[x] computes the length of the longest prefix of s that ends at x,
- * other than s[0...x] itself (abacaba -> 0010123).
- * Can be used to find all occurrences of a string.
- * Time: O(n)
- * Status: Tested on kattis:stringmatching
+ * Description: Двоичный бор хранит числа с повторами. Сначала \texttt{init()},
+ * затем \texttt{add(x)} добавляет число, \texttt{emplace(x)} удаляет
+ * одну имеющуюся копию. На непустом боре \texttt{find(x)} ищет
+ * $\max_y(x\oplus y)$: от старших битов к младшим выбираем противоположный
+ * бит, если эта ветвь не пуста. Числа и ответ занимают до 35 бит.
+ * Time: O(35) на операцию.
  */
 #pragma once
 
@@ -43,7 +44,7 @@ void emplace(bitset<35> x) {
 		trie[v].cnt--;
 	}
 }
-int find(bitset<35> x) {
+ll find(bitset<35> x) {
 	int v = 0;
 	string s;
 	for (int i = 34; i >= 0; i--) {

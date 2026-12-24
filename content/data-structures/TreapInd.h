@@ -2,9 +2,12 @@
  * Author: someone on Codeforces
  * Date: 2017-03-14
  * Source: folklore
- * Description: A short self-balancing tree. It acts as a
- *  sequential container with log-time splits/joins, and
- *  is easy to augment with additional data.
+ * Description: Неявный ключ: позиция с нуля. Значения до $10^9$ включительно,
+ * повторы допустимы.
+ * \texttt{insert} добавляет в конец. Минимум и разворот на $[l,r]$
+ * включают обе границы. Копируй отдельно от дерева по явному ключу.
+ * Usage: node* t = nullptr; t = insert(t, 7);
+ * Reverse(t, l, r); int mn = GetMin(t, l, r);
  * Time: $O(\log N)$
  * Status: stress-tested
  */

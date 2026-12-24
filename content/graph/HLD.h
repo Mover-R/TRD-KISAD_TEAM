@@ -3,13 +3,10 @@
  * Date: 2020-01-12
  * License: CC0
  * Source: https://codeforces.com/blog/entry/53170, https://github.com/bqi343/USACO/blob/master/Implementations/content/graphs%20(12)/Trees%20(10)/HLD%20(10.3).h
- * Description: Decomposes a tree into vertex disjoint heavy paths and light
- * edges such that the path from any leaf to the root contains at most log(n)
- * light edges. Code does additive modifications and max queries, but can
- * support commutative segtree modifications/queries on paths and subtrees.
- * Takes as input the full adjacency list. VALS\_EDGES being true means that
- * values are stored in the edges, as opposed to the nodes. All values
- * initialized to the segtree default. Root must be 0.
+ * Description: Тяжёлые пути. Корень 0, дерево неориентированное,
+ * изначально везде нули. Прибавление на пути, максимум на пути
+ * или в поддереве. HLD\textless false\textgreater{} хранит значения
+ * в вершинах, HLD\textless true\textgreater{} --- в рёбрах.
  * Time: O((\log N)^2)
  * Status: stress-tested against old HLD
  */
@@ -21,10 +18,10 @@ template <bool VALS_EDGES> struct HLD {
 	int N, tim = 0;
 	vector<vi> adj;
 	vi par, siz, rt, pos;
-	Node *tree;
+	LazySegTree tree;
 	HLD(vector<vi> adj_)
 		: N(sz(adj_)), adj(adj_), par(N, -1), siz(N, 1),
-		  rt(N),pos(N),tree(new Node(0, N)){ dfsSz(0); dfsHld(0); }
+		  rt(N),pos(N),tree(N){ dfsSz(0); dfsHld(0); }
 	void dfsSz(int v) {
 		for (int& u : adj[v]) {
 			adj[u].erase(find(all(adj[u]), v));
@@ -49,17 +46,17 @@ template <bool VALS_EDGES> struct HLD {
 		}
 		op(pos[u] + VALS_EDGES, pos[v] + 1);
 	}
-	void modifyPath(int u, int v, int val) {
-		process(u, v, [&](int l, int r) { tree->add(l, r, val); });
+	void modifyPath(int u, int v, ll val) {
+		process(u, v, [&](int l, int r) { tree.add(l, r, val); });
 	}
-	int queryPath(int u, int v) { // Modify depending on problem
-		int res = -1e9;
+	ll queryPath(int u, int v) { // Modify depending on problem
+		ll res = LLONG_MIN;
 		process(u, v, [&](int l, int r) {
-				res = max(res, tree->query(l, r));
+			res = max(res, tree.query(l, r));
 		});
 		return res;
 	}
-	int querySubtree(int v) { // modifySubtree is similar
-		return tree->query(pos[v] + VALS_EDGES, pos[v] + siz[v]);
+	ll querySubtree(int v) { // modifySubtree is similar
+		return tree.query(pos[v] + VALS_EDGES, pos[v] + siz[v]);
 	}
 };

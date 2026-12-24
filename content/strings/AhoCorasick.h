@@ -3,16 +3,20 @@
  * Date: 2015-02-18
  * License: CC0
  * Source: marian's (TC) code
- * Description: Aho-Corasick automaton, used for multiple pattern matching.
- * Initialize with AhoCorasick ac(patterns); the automaton start node will be at index 0.
- * find(word) returns for each position the index of the longest word that ends there, or -1 if none.
- * findAll($-$, word) finds all words (up to $N \sqrt N$ many if no duplicate patterns)
- * that start at each position (shortest first).
- * Duplicate patterns are allowed; empty patterns are not.
- * To find the longest words that start at each position, reverse all input.
- * For large alphabets, split each symbol into chunks, with sentinel bits for symbol boundaries.
- * Time: construction takes $O(26N)$, where $N =$ sum of length of patterns.
- * find(x) is $O(N)$, where N = length of x. findAll is $O(NM)$.
+ * Description: Ахо--Корасик ищет сразу весь словарь за один проход по тексту.
+ * Полезен для поиска запрещённых слов и подсчёта вхождений с перекрытиями.
+ * Строим бор, затем обходом в ширину заполняем переходы и ссылки
+ * на длиннейший собственный суффикс, который тоже есть в боре.
+ * \texttt{find(t)[i]} --- номер самого длинного образца, который
+ * \textbf{заканчивается} в $i$, либо $-1$. \texttt{findAll(p,t)[i]} ---
+ * все номера, которые \textbf{начинаются} в $i$, от коротких к длинным.
+ * Для слов A, ABA в тексте ABA с позиции 0 начинаются оба,
+ * а на позиции 2 заканчивается самое длинное слово ABA.
+ * Чтобы только посчитать вхождения, суммируйте \texttt{N[n].nmatches}
+ * после каждого перехода. Алфавит A--Z; повторы допустимы, пустые слова нет.
+ * Usage: AhoCorasick ac(p); auto ans = ac.findAll(p, t);
+ * Time: O(26S) на словарь суммарной длины $S$, O(|t|) на find,
+ * O(|t|+k) на findAll для $k$ вхождений.
  * Status: stress-tested
  */
 #pragma once

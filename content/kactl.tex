@@ -1,36 +1,24 @@
 \documentclass[9pt, a4paper, notitlepage]{extreport}
 \usepackage{kactlpkg}
 \kactlcontentdir{content}
+\input{content/index.tex}
 
-\university{NUST MISIS}{National University of Science and Technology «MISIS»}{misis}
+\university{NUST MISIS}{National University of Science and Technology ``MISIS''}{misis}
 \team{KISAD TEAM}{Denis Tugov, Semyon Anikin, Vadim Shubin}
-% \contest{ACM-ICPC World Finals 2017}{May 24, 2017}
-\contest{\ }{\today}
-% \enablecolors
+\contest{\ }{\kactldate}
+\hypersetup{pdftitle={KISAD TEAM | ICPC Reference},pdfauthor={NUST MISIS}}
 
 \begin{document}
-	\maketeampage
-	% Small KACTL header on the first page:
-	% \maketitle{``One Last Time'' Edition}{\today}
-	\begin{multicols*}{3}
-	\thispagestyle{fancy}
-	% Table of contents, without subsections:
 	\setcounter{tocdepth}{0}
-	\tableofcontents
-
-	\kactlchapter{contest}
-	\kactlchapter{data-structures}
-	\kactlchapter{strings}
-	\kactlchapter{graph}
-	\kactlchapter{math}
-	\kactlchapter{geometry}
-	\kactlchapter{number-theory}
-	\kactlchapter{numerical}
-	\kactlchapter{combinatorial}
-	\kactlchapter{various}
-	\end{multicols*}
-
-	\begin{multicols*}{3}
-	\kactlchapter{appendix}
-	\end{multicols*}
+	\maketeampage
+	\kactlpart{contest}
+	\kactlpart{data-structures}
+	\kactlpart{strings}
+	\kactlpart{graph}
+	\kactlpart{math}
+	\kactlpart{geometry}
+	\kactlpart{number-theory}
+	\kactlpart{numerical}
+	\kactlpart{combinatorial}
+	\kactlpart{various}
 \end{document}

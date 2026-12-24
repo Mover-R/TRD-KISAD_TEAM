@@ -3,46 +3,35 @@
  * Date: 2017-10-31
  * License: CC0
  * Source: folklore
- * Description: Zero-indexed max-tree. Bounds are inclusive to the left and exclusive to the right.
- * Can be changed by modifying T, f and unit.
+ * Description: Присваивание в точке и максимум на $[l,r)$. Лист $i$ лежит в $s[n+i]$.
+ * Usage: Tree t(n, 0); t.update(i, x); ll mx = t.query(l, r);
  * Time: O(\log N)
- * Status: stress-tested
  */
 #pragma once
 
-const int N = (int)1e5;
-int d[N];
-int merge(int a, int b) {
-	return max(a, b);
-}
-void build(int v, int l, int r, vector<int>& a) {
-	if (l == r) {
-		d[v] = a[l];
-		return;
+struct Tree {
+	static constexpr ll unit = LLONG_MIN;
+	int n;
+	vector<ll> s;
+	Tree(int n = 0, ll x = unit) : n(n), s(2*n, x) {}
+	Tree(const vector<ll>& a) : Tree(sz(a)) {
+		copy(all(a), s.begin() + n);
+		for (int i = n-1; i > 0; --i)
+			s[i] = max(s[2*i], s[2*i+1]);
 	}
-	int m = (r + l) / 2;
-	build(v * 2, l, m, a); build(v * 2 + 1, m + 1, r, a);
-	d[v] = merge(d[v * 2], d[v * 2 + 1]);
-}
-void change(int v, int l, int r, int ql, int qr, int val) {
-	if (l > qr || r < ql) {
-		return;
+	void update(int i, ll x) {
+		s[i += n] = x;
+		while (i > 1) {
+			i /= 2;
+			s[i] = max(s[2*i], s[2*i+1]);
+		}
 	}
-	if (l >= ql && r <= qr) {
-		d[v] += val;
-		return;
+	ll query(int l, int r) const {
+		ll ans = unit;
+		for (l += n, r += n; l < r; l /= 2, r /= 2) {
+			if (l % 2) ans = max(ans, s[l++]);
+			if (r % 2) ans = max(ans, s[--r]);
+		}
+		return ans;
 	}
-	int m = (r + l) / 2;
-	change(v * 2, l, m, ql, qr, val); change(v * 2 + 1, m + 1, r, ql, qr, val);
-	d[v] = merge(d[v * 2], d[v * 2 + 1]);
-}
-int get(int v, int l, int r, int ql, int qr) {
-	if (l > qr || r < ql) {
-		return -1e9;
-	}
-	if (l >= ql && r <= qr) {
-		return d[v];
-	}
-	int m = (r + l) / 2;
-	return max(get(v * 2, l, m, ql, qr), get(v * 2 + 1, m + 1, r, ql, qr));
-}
+};

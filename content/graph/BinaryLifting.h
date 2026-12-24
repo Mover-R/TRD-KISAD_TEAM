@@ -1,49 +1,34 @@
 /**
- * Author: Johan Sannemo
- * Date: 2015-02-06
+ * Author: Johan Sannemo, KISAD TEAM
  * License: CC0
- * Source: Folklore
- * Description: Calculate power of two jumps in a tree,
- * to support fast upward jumps and LCAs.
- * Assumes the root node points to itself.
- * Time: construction $O(N \log N)$, queries $O(\log N)$
- * Status: Tested at Petrozavodsk, also stress-tested via LCA.cpp
+ * Description: Двоичные подъёмы. У корня родитель он сам.
+ * В строке $k$ таблицы лежит предок на $2^k$ рёбер выше.
+ * Для \texttt{jump} число шагов от 0 до глубины вершины.
+ * Для LCA выравниваем глубины и поднимаем обе вершины
+ * максимально высоко, пока их предки ещё разные.
+ * Time: $O(N\log N)$ на построение, $O(\log N)$ на запрос.
  */
 #pragma once
 
-
-const int MAXN = 1e6;
-int tin[MAXN], tout[MAXN];
-
-void dfs(int v, vector<vector<int>>& g, vector<bool>& used, int &t) {
-    used[v] = 1;
-    tin[v] = t++;
-    for (auto to : g[v]) {
-        if (!used[to]) dfs(to, g, used, t);
-    }
-    tout[v] = t++;
+vector<vi> treeJump(const vi& par) {
+	vector<vi> up{par};
+	for (int k = 1; (1LL << k) < sz(par); k++) {
+		vi row(sz(par));
+		rep(v,0,sz(par)) row[v] = up[k-1][up[k-1][v]];
+		up.push_back(move(row));
+	}
+	return up;
 }
-void binup(vector<int>& p, vector<vector<int>>& up, int n) {
-    for (int v = 0; v < n; v++) {
-        up[v][0] = p[v];
-    }
-    for (int k = 1; k < 64; k++) {
-        for (int v = 0; v < n; v++) {
-            up[v][k] = up[up[v][k - 1]][k - 1];
-        }
-    }
+int jump(const vector<vi>& up, int v, int steps) {
+	rep(k,0,sz(up)) if (steps >> k & 1) v = up[k][v];
+	return v;
 }
-bool parent(int v, int u) {
-    if (tin[v] <= tin[u] && tout[v] >= tout[u]) return 1;
-    return 0;
-}
-int LCA(int v, int u, vector<vector<int>>& up) {
-    if (parent(v, u)) return v;
-    if (parent(u, v)) return u;
-    for (int k = 63; k >= 0; k--) {
-        if (!parent(up[v][k], u)) {
-            v = up[v][k];
-        }
-    }
-    return up[v][0];
+int lca(const vector<vi>& up, const vi& d, int a, int b) {
+	if (d[a] < d[b]) swap(a,b);
+	a = jump(up, a, d[a]-d[b]);
+	if (a == b) return a;
+	for (int k = sz(up)-1; k >= 0; k--)
+		if (up[k][a] != up[k][b])
+			a = up[k][a], b = up[k][b];
+	return up[0][a];
 }

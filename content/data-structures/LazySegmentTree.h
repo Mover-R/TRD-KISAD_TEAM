@@ -1,65 +1,64 @@
 /**
- * Author: Simon Lindholm
- * Date: 2016-10-08
+ * Author: Simon Lindholm, KISAD TEAM
  * License: CC0
- * Source: me
- * Description: Segment tree with ability to add or set values of large intervals, and compute max of intervals.
- * Can be changed to other things.
- * Use with a bump allocator for better performance, and SmallPtr or implicit indices to save memory.
- * Time: O(\log N).
- * Usage: Node* tr = new Node(v, 0, sz(v));
- * Status: stress-tested a bit
+ * Description: Прибавление, присваивание и максимум на $[l,r)$. Метка вершины
+ * уже учтена в максимуме, но ещё не передана детям. Присваивание стирает
+ * прежнюю метку, прибавление меняет её значение.
+ * Usage: LazySegTree t(n); t.set(l,r,x);
+ * t.add(l,r,y); ll mx = t.query(l,r);
+ * Time: O(\log N)
  */
 #pragma once
 
-#include "../various/BumpAllocator.h"
-const int N = (int)1e5;
-int d[N];
-int Push[N];
-void push(int v) {
-	if (Push[v] == 0)return;
-	d[v * 2] += Push[v];
-	d[v * 2 + 1] += Push[v];
-
-	Push[v * 2] += Push[v];
-	Push[v * 2 + 1] += Push[v];
-
-	Push[v] = 0;
-}
-int merge(int a, int b) {
-	return max(a, b);
-}
-void build(int v, int l, int r, vector<int>& a) {
-	if (l == r) {
-		d[v] = a[l];
-		return;
+struct LazySegTree {
+	int n;
+	vector<ll> mx, lazy;
+	vector<char> hasSet;
+	LazySegTree(int n) : n(n), mx(4*n), lazy(4*n), hasSet(4*n) {}
+	LazySegTree(const vector<ll>& a) : LazySegTree(sz(a)) {
+		if (n) build(1, 0, n, a);
 	}
-	int m = (r + l) / 2;
-	build(v * 2, l, m, a); build(v * 2 + 1, m + 1, r, a);
-	d[v] = merge(d[v * 2], d[v * 2 + 1]);
-}
-void change(int v, int l, int r, int ql, int qr, int val) {
-	if (l > qr || r < ql) {
-		return;
+	void build(int v, int l, int r, const vector<ll>& a) {
+		if (r-l == 1) { mx[v] = a[l]; return; }
+		int m = (l+r)/2;
+		build(2*v, l, m, a);
+		build(2*v+1, m, r, a);
+		mx[v] = max(mx[2*v], mx[2*v+1]);
 	}
-	if (l >= ql && r <= qr) {
-		Push[v] += val;
-		d[v] += val;
-		return;
+	void apply(int v, ll x, bool assign) {
+		if (assign) {
+			hasSet[v] = true;
+			mx[v] = lazy[v] = x;
+		} else {
+			mx[v] += x;
+			lazy[v] += x;
+		}
 	}
-	int m = (r + l) / 2;
-	push(v);
-	change(v * 2, l, m, ql, qr, val); change(v * 2 + 1, m + 1, r, ql, qr, val);
-	d[v] = merge(d[v * 2], d[v * 2 + 1]);
-}
-int get(int v, int l, int r, int ql, int qr) {
-	if (l > qr || r < ql) {
-		return -1e9;
+	void push(int v) {
+		apply(2*v, lazy[v], hasSet[v]);
+		apply(2*v+1, lazy[v], hasSet[v]);
+		hasSet[v] = false;
+		lazy[v] = 0;
 	}
-	if (l >= ql && r <= qr) {
-		return d[v];
+	void update(int v, int l, int r, int a, int b,
+	            ll x, bool assign) {
+		if (r <= a || b <= l) return;
+		if (a <= l && r <= b) return apply(v, x, assign);
+		push(v);
+		int m = (l+r)/2;
+		update(2*v, l, m, a, b, x, assign);
+		update(2*v+1, m, r, a, b, x, assign);
+		mx[v] = max(mx[2*v], mx[2*v+1]);
 	}
-	int m = (r + l) / 2;
-	push(v);
-	return max(get(v * 2, l, m, ql, qr), get(v * 2 + 1, m + 1, r, ql, qr));
-}
+	ll get(int v, int l, int r, int a, int b) {
+		if (r <= a || b <= l) return LLONG_MIN;
+		if (a <= l && r <= b) return mx[v];
+		push(v);
+		int m = (l+r)/2;
+		return max(get(2*v, l, m, a, b),
+		           get(2*v+1, m, r, a, b));
+	}
+	void add(int l, int r, ll x) { update(1,0,n,l,r,x,false); }
+	void set(int l, int r, ll x) { update(1,0,n,l,r,x,true); }
+	ll query(int l, int r) { return get(1,0,n,l,r); }
+};

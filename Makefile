@@ -2,6 +2,10 @@ LATEXCMD = pdflatex -shell-escape -output-directory build/
 export TEXINPUTS=.:content/tex/:
 export max_print_line = 1048576
 
+# pdfLaTeX checks its output directory first. Use grayscale copies there
+# because xcolor's monochrome mode does not affect embedded PDF drawings.
+FIGURES = $(addprefix build/,$(wildcard content/geometry/*.pdf content/math/*.pdf))
+
 help:
 	@echo "This makefile builds KACTL (KTH Algorithm Competition Template Library)"
 	@echo ""
@@ -17,11 +21,16 @@ help:
 	@echo ""
 	@echo "For more information see the file 'doc/README'"
 
-fast: | build
+build/content/%.pdf: content/%.pdf
+	mkdir -p $(@D)
+	gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 \
+		-sColorConversionStrategy=Gray -sOutputFile=$@ $<
+
+fast: $(FIGURES) | build
 	$(LATEXCMD) content/kactl.tex </dev/null
 	cp build/kactl.pdf kactl.pdf
 
-kactl: test-session.pdf | build
+kactl: test-session.pdf $(FIGURES) | build
 	$(LATEXCMD) content/kactl.tex && $(LATEXCMD) content/kactl.tex
 	cp build/kactl.pdf kactl.pdf
 

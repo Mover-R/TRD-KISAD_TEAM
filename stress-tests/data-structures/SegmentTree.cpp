@@ -51,6 +51,12 @@ int main() {
 	{
 		maximum::Tree t(0);
 		assert(t.query(0, 0) == t.unit);
+		maximum::Tree a(vector<ll>{-2000000000, -1800000000, 0});
+		a.update(0, -1999999999);
+		assert(a.query(0, 1) == -1999999999);
+		a.update(1, 1LL << 33);
+		assert(a.query(0, 3) == (1LL << 33));
+		assert(a.query(3, 3) == LLONG_MIN);
 	}
 
 	if (0) {
@@ -62,7 +68,7 @@ int main() {
 			int i = ra() % N;
 			int j = ra() % N;
 			if (i > j) swap(i, j);
-			int v = tr.query(i, j+1);
+			ll v = tr.query(i, j+1);
 			sum += v;
 		}
 		cout << sum << endl;
@@ -71,14 +77,14 @@ int main() {
 
 	rep(n,1,10) {
 		maximum::Tree tr(n);
-		vi v(n, maximum::Tree::unit);
+		vector<ll> v(n, maximum::Tree::unit);
 		rep(it,0,1000000) {
 			int i = rand() % (n+1), j = rand() % (n+1);
 			int x = rand() % (n+2);
 
 			int r = rand() % 100;
 			if (r < 30) {
-				int ma = tr.unit;
+				ll ma = tr.unit;
 				rep(k,i,j) ma = max(ma, v[k]);
 				assert(ma == tr.query(i,j));
 			}

@@ -2,9 +2,13 @@
  * Author: someone on Codeforces
  * Date: 2017-03-14
  * Source: folklore
- * Description: A short self-balancing tree. It acts as a
- *  sequential container with log-time splits/joins, and
- *  is easy to augment with additional data.
+ * Description: Явный ключ: множество чисел без повторов. После
+ * \texttt{getsumLR} сумма ключей из $[l,r]$ лежит в глобальной переменной
+ * \texttt{p}. Сохраняй корень. Ключ и $r$ строго меньше \texttt{INT\_MAX}.
+ * Если сумма велика, замени
+ * тип суммы, \texttt{getsum} и \texttt{p} на \texttt{ll}.
+ * Usage: node* t = nullptr; t = insert(t, 7);
+ * t = getsumLR(t, 5, 9); cout << p;
  * Time: $O(\log N)$
  * Status: stress-tested
  */

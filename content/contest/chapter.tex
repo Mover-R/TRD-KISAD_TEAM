@@ -1,7 +1,28 @@
-\chapter{Contest}
-
+\chapter[Contest]{Шаблон}
 \kactlimport[-l rawcpp]{template.cpp}
-\kactlimport[-l sh]{.bashrc}
-\kactlimport[-l raw]{.vimrc}
-\kactlimport[-l raw]{hash.sh}
+\kactlimport{../data-structures/OrderStatisticTree.h}
+\kactlimport{../data-structures/HashMap.h}
+
+\hardcolumnbreak
+\kactlimport{Containers.h}
+\kactlimport{ModOps.h}
+
+\hardcolumnbreak
+\subsection*{MinGW: проверка в Windows CMD}
+\topic{MinGW: bits, \_\_int128 и PBDS}
+{\footnotesize Вводи по строке. Каждый \texttt{OK} подтверждает одну проверку.\par}
+\begin{lstlisting}[language=raw,frame=none]
+g++ --version && g++ -dumpmachine
+set "C=g++ -std=gnu++17 -x c++ -fsyntax-only -"
+echo #include "bits/stdc++.h" | %C% && echo OK
+echo __int128 x; | %C% && echo OK
+echo #include "ext/pb_ds/assoc_container.hpp" | %C% && echo OK
+echo #include "ext/pb_ds/tree_policy.hpp" | %C% && echo OK
+\end{lstlisting}
+{\footnotesize В \texttt{main.cpp} перепиши \texttt{OrderStatisticTree.h} слева,
+заменив \verb|void example()| на \verb|int main()|. Без \texttt{bits} получишь
+\texttt{1 1} и для \verb|ordered_set<int>|, и для \verb|ordered_set<__int128>|.\par}
+\begin{lstlisting}[language=raw,frame=none]
+g++ main.cpp -std=gnu++17 -O2 -o main.exe && main.exe
+\end{lstlisting}
 \kactlimport[-l raw]{troubleshoot.txt}

@@ -1,48 +1,30 @@
 #include "../utilities/template.h"
-
-#define main main2
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wreturn-type"
 #include "../../content/strings/Hashing-codeforces.h"
-#pragma GCC diagnostic pop
-#undef main
 
-#include <sys/time.h>
 int main() {
-	timeval tp;
-	gettimeofday(&tp, 0);
-	C = (int)tp.tv_usec;
-	assert((ull)(H(1)*2+1-3) == 0);
-
+	const ll base = 911382323;
+	mt19937 gen(37);
 	rep(it,0,10000) {
-		int n = rand() % 10;
-		int alpha = rand() % 10 + 1;
+		int n = gen() % 10, alpha = gen() % 10 + 1;
 		string s;
-		rep(i,0,n) s += (char)('a' + rand() % alpha);
-		HashInterval hi(s);
+		rep(i,0,n) s += char('a' + gen() % alpha);
+		StringHash h(s, base);
 		set<string> strs;
-		set<ull> hashes;
-
-		// HashInterval
-		rep(i,0,n+1) rep(j,i,n+1) {
-			string sub = s.substr(i, j - i);
-			ull hash = (ull) hashString(sub);
-			assert((ull) hi.hashInterval(i, j) == hash);
-			hashes.insert(hash);
-			strs.insert(sub);
-		}
-
-		// getHashes
-		rep(le,1,n+1) {
-			auto ve = getHashes(s, le);
-			assert(sz(ve) == n-le+1);
-			rep(i,0,n-le+1) {
-				assert((ull) ve[i] == (ull) hi.hashInterval(i, i + le));
+		set<ll> hashes;
+		rep(l,0,n+1) {
+			ll expected = 0;
+			rep(r,l,n+1) {
+				string sub = s.substr(l, r-l);
+				assert(h.get(l, r) == expected);
+				assert(StringHash(sub, base).get(0, r-l) == expected);
+				hashes.insert(h.get(l, r));
+				strs.insert(sub);
+				if (r < n) expected = (expected * base + s[r] + 1) % mod;
 			}
 		}
-
-		// No collisions
-		assert(sz(strs) == sz(hashes));
+		assert(strs.size() == hashes.size());
 	}
-	cout<<"Tests passed!"<<endl;
+	StringHash bytes(string("\0\xff", 2));
+	assert(bytes.get(0, 1) == 1 && bytes.get(1, 2) == 256);
+	cout << "Tests passed!\n";
 }

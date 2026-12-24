@@ -1,28 +1,27 @@
 /**
- * Author: Simon Lindholm
+ * Author: Simon Lindholm, KISAD TEAM
  * Date: 2016-03-22
  * License: CC0
  * Source: hacKIT, NWERC 2015
- * Description: A set (not multiset!) with support for finding the n'th
- * element, and finding the index of an element.
- * To get a map, change \texttt{null\_type}.
+ * Description: Множество без повторов. Для дублей храни пары (значение, id).
  * Time: O(\log N)
  */
 #pragma once
 
-#include <bits/extc++.h> /** keep-include */
-using namespace __gnu_pbds;
-
+#include <functional> /** keep-include */
+#include <iostream> /** keep-include */
+#include <ext/pb_ds/assoc_container.hpp> /** keep-include */
+#include <ext/pb_ds/tree_policy.hpp> /** keep-include */
+namespace pb = __gnu_pbds;
 template<class T>
-using Tree = tree<T, null_type, less<T>, rb_tree_tag,
-    tree_order_statistics_node_update>;
+using ordered_set = pb::tree<T, pb::null_type, std::less<T>,
+	pb::rb_tree_tag, pb::tree_order_statistics_node_update>;
 
 void example() {
-	Tree<int> t, t2; t.insert(8);
-	auto it = t.insert(10).first;
-	assert(it == t.lower_bound(9));
-	assert(t.order_of_key(10) == 1);
-	assert(t.order_of_key(11) == 2);
-	assert(*t.find_by_order(0) == 8);
-	t.join(t2); // assuming T < T2 or T > T2, merge t2 into t
+	ordered_set<int> s;
+	s.insert(8); s.insert(5);
+	int k = s.order_of_key(8);  // 1 element < 8
+	auto it = s.find_by_order(0); // 5 (zero-based)
+	std::cout << (it != s.end() && *it == 5) << ' ' << k;
+	s.erase(5);
 }

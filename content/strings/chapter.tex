@@ -1,11 +1,35 @@
-\chapter{Strings}
+\chapter[Strings]{Строки}
 
 \kactlimport{KMP.h}
 \kactlimport{Zfunc.h}
-\kactlimport{Hashing-codeforces.h}
-\kactlimport{BOR.h}
 \kactlimport{Manacher.h}
+\kactlimport{Hashing-codeforces.h}
+\kactlimport{TreeHash.h}
 \kactlimport{MinRotation.h}
-\kactlimport{SuffixArray.h}
-\kactlimport{SuffixTree.h}
+\kactlimport{BOR.h}
+% \kactlimport{SuffixArray.h}
+% \kactlimport{SuffixTree.h}
 \kactlimport{AhoCorasick.h}
+
+\subsection*{Поиск слов с перекрытиями}
+\begin{lstlisting}[frame=none]
+vector<string> p = {"A", "ABA"};
+string text = "ABABA";
+AhoCorasick ac(p);
+vi last = ac.find(text);
+auto at = ac.findAll(p, text);
+\end{lstlisting}
+В позиции 2 заканчиваются сразу два образца. В \texttt{last[2]}
+лежит индекс самого длинного, а в \texttt{at[2]} --- оба номера,
+потому что здесь же начинаются оба слова.
+\begin{center}
+\begin{tabular}{lccccc}
+Позиция & 0 & 1 & 2 & 3 & 4\\
+Символ & A & B & A & B & A\\ \hline
+\texttt{last} & 0 & $-1$ & 1 & $-1$ & 1\\
+\texttt{at} & 0,1 & -- & 0,1 & -- & 0
+\end{tabular}
+\end{center}
+Чтобы проверить, нет ли запрещённых слов, достаточно найти
+в \texttt{last} хотя бы один индекс, отличный от $-1$.
+Для строчных латинских букв замени \texttt{first} на \texttt{'a'}.

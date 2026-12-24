@@ -1,18 +1,25 @@
-\chapter{Data structures}
+\chapter[Data structures]{Структуры данных}
 
 \kactlimport{SegmentTree.h}
-\kactlimport{LazySegmentTree.h}
 \kactlimport{UnionFind.h}
+\hardcolumnbreak
+\kactlimport{LazySegmentTree.h}
+\hardcolumnbreak
+\kactlimport{RMQ.h}
+\kactlimport{SqrtDecomposition.h}
+\hardcolumnbreak
 \kactlimport{Treap.h}
 \kactlimport{TreapInd.h}
-\kactlimport{FenwickTree.h}
-\kactlimport{FenwickTree2d.h}
-\kactlimport{HashMap.h}
-\kactlimport{RMQ.h}
-\kactlimport{MoQueries.h}
+\kactlimport{Fenwick.h}
+\kactlimport{MoArray.h}
 
-\kactlimport{OrderStatisticTree.h}
-\kactlimport{UnionFindRollback.h}
-\kactlimport{SubMatrix.h}
-\kactlimport{Matrix.h}
-\kactlimport{LineContainer.h}
+\subsection*{Проверка на массиве}
+Запрос с входными границами $[l,r]$ от единицы превращаем в
+$[l-1,r)$: уменьшаем только левую границу. Индекс запроса нужен,
+чтобы после сортировки вернуть ответы в исходном порядке.
+\begin{lstlisting}
+vi a = {7, 2, 7, 3, 2};
+Mo m(a);
+auto ans = m.solve({{1,5,0}, {0,3,1}, {2,2,2}});
+// 3, 2, 0
+\end{lstlisting}

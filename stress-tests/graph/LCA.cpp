@@ -2,6 +2,7 @@
 #include "../utilities/genTree.h"
 
 #include "../../content/graph/LCA.h"
+#include "../../content/graph/CompressTree.h"
 #include "../../content/graph/BinaryLifting.h"
 #include "../../content/data-structures/RMQ.h"
 
@@ -80,6 +81,12 @@ void test_n(int n, int num) {
 }
 
 signed main() {
+	LCA t({{1,2},{0,3,4},{0},{1},{1}}, {9,1,2,3,4});
+	assert(t.sumPath(3,4) == 8);
+	assert(t.sumPath(4,2) == 16);
+	assert(t.sumPath(1,1) == 1);
+	assert(compressTree(t, {4,2,3}) == vpi({{0,0},{0,1},{1,3},{1,4},{0,2}}));
+	assert(compressTree(t, {}).empty());
 	test_n(10, 1000);
 	test_n(100, 100);
 	test_n(1000, 10);

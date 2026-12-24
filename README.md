@@ -1,17 +1,10 @@
-# KACTL
+# TRD KISAD_TEAM
 
-This repo hosts KACTL, [KTH](https://en.wikipedia.org/wiki/KTH_Royal_Institute_of_Technology)'s ICPC team reference document.
-It consists of 25 pages of copy-pasteable C++ code, for use in ICPC-style programming competitions.
+Тимреф команды KISAD TEAM (НИТУ МИСИС) и коллекция алгоритмов на C++ для олимпиад. За основу взят [KACTL](https://github.com/kth-competitive-programming/kactl).
 
-See [kactl.pdf](./kactl.pdf) for the final, browsable version, and [content/](./content/) for raw source code.
+[Тимреф в PDF](./kactl.pdf) · [Алгоритмы](./content/) · [Стресс-тесты](./stress-tests/)
 
-## Aspirations
-
-KACTL algorithms should be: useful, short, fast enough, well tested, and if relevant, readable and easy to modify.
-They should *not* be overly generic, since code is manually typed and that just adds overhead.
-Due to space issues, we also exclude algorithms that are very common/simple (e.g., Dijkstra), or very uncommon (general weighted matching).
-
-If you feel that something is missing, could be cleaned up, or notice a bug, please file an issue or [send a pull request](https://help.github.com/articles/fork-a-repo/)!
+Чтобы добавить алгоритм в печатную версию, подключи его через `\kactlimport{ИмяФайла.h}` в `chapter.tex` нужного раздела и выполни `make kactl`. Остальные алгоритмы можно хранить в `content/` без включения в PDF.
 
 ## Customizing KACTL
 
@@ -49,9 +42,6 @@ Line width is 63 chars, with tabs for indentation (tab = 2 spaces in the pdf).
 Each algorithm contains a header with the author of the code, the date it
 was added, a description of the algorithm, its testing status, and preferably also
 source, license and time complexity.
-
-kactl.pdf is to be kept to 25 pages + cover page.
-Occasionally the generated kactl.pdf is committed to the repo for convenience, but not too often because it makes git operations slower.
 
 ## Testing
 
